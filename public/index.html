@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Property Buddy — Jacy App Developers</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS — LIGHT DEFAULT + DARK MODE (Zero external CDNs)
+       ===================================================================== */
+    :root {
+      --bg: #eef2ff;
+      --bg-grad: radial-gradient(circle at top left, #e0e7ff 0%, #f8fafc 45%, #ecfdf5 100%);
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --brand-grad: linear-gradient(135deg, #4f46e5 0%, #2563eb 52%, #059669 100%);
+      --indigo: #4f46e5;
+      --indigo-hover: #4338ca;
+      --indigo-bg: #eef2ff;
+      --indigo-border: #c7d2fe;
+      --emerald: #059669;
+      --emerald-hover: #047857;
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #6ee7b7;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
+      --amber-text: #92400e;
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --blue-border: #93c5fd;
+      --blue-text: #1e40af;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 12px 30px -10px rgba(37, 99, 235, 0.16);
+      --shadow-lg: 0 22px 48px -12px rgba(15, 23, 42, 0.24);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+    }
+
+    body.dark {
+      --bg: #020617;
+      --bg-grad: radial-gradient(circle at top left, #1e1b4b 0%, #020617 50%, #064e3b 100%);
+      --surface: #0f172a;
+      --surface-alt: #1e293b;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+      --indigo-bg: rgba(79, 70, 229, 0.22);
+      --indigo-border: rgba(129, 140, 248, 0.45);
+      --emerald-bg: rgba(5, 150, 105, 0.22);
+      --emerald-border: rgba(16, 185, 129, 0.45);
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --amber-border: rgba(245, 158, 11, 0.5);
+      --amber-text: #fde68a;
+      --blue-bg: rgba(59, 130, 246, 0.18);
+      --blue-border: rgba(96, 165, 250, 0.45);
+      --blue-text: #bfdbfe;
+      --danger-bg: rgba(220, 38, 38, 0.18);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 14px 34px -10px rgba(0, 0, 0, 0.62);
+      --shadow-lg: 0 24px 54px -12px rgba(0, 0, 0, 0.8);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.48;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--brand-grad);
+      color: #fff;
+      box-shadow: 0 6px 22px rgba(37, 99, 235, 0.26);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 70px;
+      padding: 10px 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.92);
+      font-weight: 600;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    main { flex: 1; padding: 20px 0 56px; }
+    .stack { display: flex; flex-direction: column; gap: 18px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 9px 14px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-indigo { background: var(--indigo); color: #fff; }
+    .btn-indigo:hover { background: var(--indigo-hover); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover { background: var(--emerald-hover); }
+    .btn-white { background: #fff; color: #0f172a; box-shadow: var(--shadow-sm); }
+    .btn-white:hover { background: #f1f5f9; }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--border-strong);
+    }
+    .btn-outline:hover { background: var(--surface-alt); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.28); }
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.35);
+    }
+    .btn-ai {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+    }
+    .btn-ai:hover { opacity: 0.94; }
+
+    /* Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .panel-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      background: var(--brand-grad);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .pill-tier1 { background: var(--emerald); color: #fff; }
+    .pill-tier2 { background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; }
+    .pill-tier3 { background: linear-gradient(135deg, #d97706, #ea580c); color: #fff; }
+    .pill-ai { background: linear-gradient(135deg, #6366f1, #ec4899); color: #fff; }
+
+    /* Search Bar & Autocomplete */
+    .search-row { display: flex; flex-direction: column; gap: 10px; }
+    @media (min-width: 768px) {
+      .search-row { flex-direction: row; align-items: stretch; }
+    }
+    .ac-wrap { position: relative; flex: 1; }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--indigo);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      padding: 13px 42px 13px 42px;
+      border: 2px solid var(--indigo-border);
+      border-radius: var(--radius-md);
+      font-size: 0.96rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--text);
+      outline: none;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .search-input:focus {
+      border-color: var(--indigo);
+      background: var(--surface);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+    }
+    .clear-x {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: none;
+      background: var(--border-strong);
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .clear-x.show { display: flex; }
+
+    .ac-dropdown {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 6px);
+      background: var(--surface);
+      border: 2px solid var(--indigo);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      max-height: 280px;
+      overflow-y: auto;
+      z-index: 45;
+      display: none;
+      padding: 6px;
+    }
+    .ac-dropdown.open { display: block; }
+    .ac-header {
+      font-size: 0.67rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--indigo);
+      padding: 4px 10px;
+    }
+    body.dark .ac-header { color: #a5b4fc; }
+    .ac-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .ac-item:hover, .ac-item.active {
+      background: var(--indigo-bg);
+      color: var(--indigo);
+    }
+    body.dark .ac-item:hover, body.dark .ac-item.active { color: #c7d2fe; }
+    .ac-tag {
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      flex-shrink: 0;
+    }
+    .ac-match {
+      background: #fef08a;
+      color: #713f12;
+      padding: 0 1px;
+      border-radius: 2px;
+    }
+    body.dark .ac-match { background: #854d0e; color: #fef9c3; }
+
+    /* Chips / Tabs */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .row-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-soft);
+      margin-right: 4px;
+    }
+    .tx-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      gap: 4px;
+    }
+    .tx-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tx-btn:hover { background: var(--border); color: var(--text); }
+    .tx-btn.active { background: var(--indigo); color: #fff; box-shadow: var(--shadow-sm); }
+
+    .type-chip {
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.79rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .type-chip:hover { border-color: var(--indigo); color: var(--indigo); }
+    .type-chip.active { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+
+    .sample-btn {
+      border: 1.5px solid var(--indigo-border);
+      background: var(--indigo-bg);
+      color: var(--indigo);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    body.dark .sample-btn { color: #c7d2fe; }
+    .sample-btn:hover { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+
+    /* Intent Strip */
+    .intent-bar {
+      background: var(--indigo-bg);
+      border: 1.5px solid var(--indigo-border);
+      border-radius: var(--radius-md);
+      padding: 9px 13px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .intent-label {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: var(--indigo);
+      text-transform: uppercase;
+    }
+    body.dark .intent-label { color: #a5b4fc; }
+    .intent-chip {
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--indigo-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .intent-chip.locked {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald-hover);
+    }
+    body.dark .intent-chip.locked { color: #6ee7b7; }
+    .intent-chip.corrected {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+
+    /* Gemini Live Results Panel */
+    .ai-panel {
+      display: none;
+      background: var(--surface);
+      border: 2px solid #8b5cf6;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ai-panel.open { display: flex; }
+    .ai-output {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.88rem;
+      line-height: 1.62;
+      white-space: pre-wrap;
+      color: var(--text);
+      max-height: 440px;
+      overflow-y: auto;
+    }
+    .ai-sources {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .source-pill {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 999px;
+      text-decoration: none;
+      background: var(--indigo-bg);
+      color: var(--indigo);
+      border: 1px solid var(--indigo-border);
+    }
+    body.dark .source-pill { color: #c7d2fe; }
+    .source-pill:hover { background: var(--indigo); color: #fff; }
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2.5px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Filters Grid */
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 11px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-soft);
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      font-family: inherit;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--indigo);
+      background: var(--surface);
+    }
+    .hint {
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--emerald);
+      min-height: 15px;
+    }
+
+    /* Cards Grid */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 15px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .card.tier-1 { border-color: var(--emerald-border); }
+    .card.tier-2 { border-color: var(--blue-border); }
+    .card.tier-3 { border-color: var(--amber-border); }
+
+    .card-art {
+      height: 108px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      color: #fff;
+    }
+    .card-art svg {
+      width: 88px;
+      height: 76px;
+      opacity: 0.92;
+      flex-shrink: 0;
+    }
+    .card-art-info {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      z-index: 1;
+      max-width: 68%;
+    }
+    .art-type {
+      font-size: 0.65rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 2px 8px;
+      border-radius: 999px;
+      align-self: flex-start;
+    }
+    .art-price {
+      font-size: 1.28rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .art-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.92;
+    }
+
+    .card-head { padding: 12px 14px 6px; display: flex; flex-direction: column; gap: 6px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .badge {
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge-t1 { background: var(--emerald); color: #fff; }
+    .badge-t2 { background: var(--blue-bg); color: var(--blue-text); border: 1px solid var(--blue-border); }
+    .badge-t3 { background: var(--amber-bg); color: var(--amber-text); border: 1px solid var(--amber-border); }
+    .badge-tx { background: var(--indigo-bg); color: var(--indigo); }
+    body.dark .badge-tx { color: #c7d2fe; }
+    .badge-source { background: var(--surface-alt); color: var(--text-soft); border: 1px solid var(--border); }
+
+    .card-title { margin: 0; font-size: 0.97rem; font-weight: 800; line-height: 1.3; }
+    .card-loc { margin: 0; font-size: 0.78rem; font-weight: 600; color: var(--text-soft); }
+    .card-body { padding: 6px 14px 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .reason-pill {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.69rem;
+      font-weight: 800;
+      color: var(--amber-text);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .reason-pill.blue {
+      color: var(--blue-text);
+      background: var(--blue-bg);
+      border-color: var(--blue-border);
+    }
+    .spec-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+    .spec {
+      font-size: 0.71rem;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: var(--text-muted);
+    }
+    .notes { margin: 0; font-size: 0.78rem; color: var(--text-muted); }
+
+    .contact-block {
+      margin-top: auto;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .contact-block.protected {
+      background: var(--blue-bg);
+      border-color: var(--blue-border);
+    }
+    .contact-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .contact-role { font-size: 0.64rem; font-weight: 800; text-transform: uppercase; color: var(--text-soft); }
+    .contact-num { font-size: 0.81rem; font-weight: 800; color: var(--text); text-decoration: none; }
+    .contact-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .contact-actions .btn { padding: 5px 10px; font-size: 0.72rem; }
+
+    .card-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .card-footer .btn { flex: 1; padding: 8px 10px; font-size: 0.75rem; }
+
+    .empty-box {
+      grid-column: 1 / -1;
+      background: var(--surface-alt);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Platform Launcher */
+    .plat-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .plat-btn {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 8px 13px;
+      border-radius: 10px;
+      text-decoration: none;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      transition: all 0.14s ease;
+    }
+    .plat-btn:hover { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .modal-head h2 { margin: 0; font-size: 1.05rem; font-weight: 800; }
+    .detail-specs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (max-width: 480px) { .detail-specs { grid-template-columns: 1fr; } }
+    .detail-spec-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .detail-spec-box span {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-soft);
+    }
+    .detail-spec-box strong { font-size: 0.88rem; font-weight: 800; }
+    .step-box {
+      background: var(--indigo-bg);
+      border: 1px solid var(--indigo-border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.82rem;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #334155;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.18s ease;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    footer {
+      background: #0f172a;
+      color: #94a3b8;
+      font-size: 0.76rem;
+      padding: 16px 0;
+      border-top: 1px solid #1e293b;
+    }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+    footer strong { color: #fff; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="container header-inner">
+      <div class="brand" data-action="reset">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V20h14V9.5"></path>
+            <path d="M9 20v-6h6v6"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Property Buddy</h1>
+          <p>Jacy App Developers • Where the technology begins</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="aiSettingsBtn" class="btn btn-ghost" data-action="open-ai-settings">Gemini AI Settings</button>
+        <button type="button" id="themeToggleBtn" class="btn btn-ghost" data-action="toggle-theme">Dark Mode</button>
+        <button type="button" class="btn btn-white" data-action="open-add">+ Save Real Listing</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container stack">
+
+      <!-- 1. AI SEARCH & FULL PREFERENCES PANEL -->
+      <section class="panel" aria-label="Property Buddy AI Search">
+        <div class="panel-top">
+          <div class="panel-title">
+            <span class="pill-badge">Gemini AI + 3-Tier Match</span>
+            <span>Auto-Correction • Fuzzy Autocomplete (Type <strong>"kl"</strong> → Kaloor)</span>
+          </div>
+          <button type="button" class="btn btn-outline" data-action="reset">Reset All</button>
+        </div>
+
+        <!-- Natural-Language AI Search Bar + Live Gemini Web Search Button -->
+        <div class="search-row">
+          <div class="ac-wrap">
+            <svg class="search-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="searchInput" class="search-input" autocomplete="off"
+              placeholder='Try: "Marine Drive House 2 Cr", "kl", "3 BHK Villa Kannur 2 Cr", "Dubai Marina"' />
+            <button type="button" id="clearSearchBtn" class="clear-x" data-action="clear-search" title="Clear search">&times;</button>
+            <div id="searchAcDropdown" class="ac-dropdown" role="listbox"></div>
+          </div>
+          <button type="button" id="liveAiBtn" class="btn btn-ai" data-action="run-gemini-search">
+            Live Gemini AI Search
+          </button>
+        </div>
+
+        <!-- Gemini AI Understood Pill Bar -->
+        <div class="intent-bar" aria-live="polite">
+          <span class="intent-label">Gemini AI Understood:</span>
+          <div id="intentChips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+
+        <!-- One-Click Quick Tests -->
+        <div class="chip-row">
+          <span class="row-label">Quick Tests:</span>
+          <button type="button" class="sample-btn" data-action="quick-test" data-query="Marine Drive House 2 Cr">Marine Drive House 2 Cr</button>
+          <button type="button" class="sample-btn" data-action="quick-test" data-query="Kaloor Flat">Kaloor Flat</button>
+          <button type="button" class="sample-btn" data-action="quick-test" data-query="Villa under 2 Cr">Villa under 2 Cr</button>
+          <button type="button" class="sample-btn" data-action="quick-test" data-query="House under 80 Lakh">House under 80 Lakh</button>
+          <button type="button" class="sample-btn" data-action="quick-test" data-query="Plot 5 Cents Kochi">Plot 5 Cents Kochi</button>
+          <button type="button" class="sample-btn" data-action="quick-test" data-query="Godown 4000 sq ft Lease">Godown 4000 sq ft</button>
+          <button type="button" class="sample-btn" data-action="quick-test" data-query="Dubai Marina">Dubai Marina</button>
+          <button type="button" class="sample-btn" data-action="quick-test" data-query="London">London</button>
+        </div>
+
+        <!-- Transaction Tabs -->
+        <div class="chip-row">
+          <span class="row-label">Transaction:</span>
+          <div class="tx-tabs" role="tablist">
+            <button type="button" class="tx-btn active" data-action="set-tx" data-tx="All">All</button>
+            <button type="button" class="tx-btn" data-action="set-tx" data-tx="Buy">Buy</button>
+            <button type="button" class="tx-btn" data-action="set-tx" data-tx="Rent">Rent</button>
+          </div>
+        </div>
+
+        <!-- Property Type Chips -->
+        <div class="chip-row">
+          <span class="row-label">Property Type:</span>
+          <button type="button" class="type-chip active" data-action="set-type" data-type="All">All</button>
+          <button type="button" class="type-chip" data-action="set-type" data-type="House">House</button>
+          <button type="button" class="type-chip" data-action="set-type" data-type="Flat">Flat</button>
+          <button type="button" class="type-chip" data-action="set-type" data-type="Villa">Villa</button>
+          <button type="button" class="type-chip" data-action="set-type" data-type="Plot">Plot</button>
+          <button type="button" class="type-chip" data-action="set-type" data-type="Godown">Godown</button>
+          <button type="button" class="type-chip" data-action="set-type" data-type="Commercial">Commercial</button>
+        </div>
+
+        <!-- Structured Filter Inputs -->
+        <div class="filters-grid">
+          <div class="field">
+            <label for="locationInput">Place / Location ("kl" → Kaloor)</label>
+            <div class="ac-wrap">
+              <input type="text" id="locationInput" autocomplete="off" placeholder='e.g. "kl", "Marine Drive", "Kannur"' />
+              <div id="locAcDropdown" class="ac-dropdown" role="listbox"></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="bhkSelect">BHK</label>
+            <select id="bhkSelect">
+              <option value="0">Any BHK</option>
+              <option value="1">1 BHK</option>
+              <option value="2">2 BHK</option>
+              <option value="3">3 BHK</option>
+              <option value="4">4 BHK</option>
+              <option value="5">5+ BHK</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="budgetInput">Max Budget (Words / Numbers)</label>
+            <input type="text" id="budgetInput" placeholder='e.g. "2 cr", "80 lakh", "500k", "2 million AED"' />
+            <span id="budgetHint" class="hint"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. LIVE GEMINI AI WEB SEARCH RESULTS PANEL -->
+      <section class="ai-panel" id="aiResultsPanel" aria-live="polite">
+        <div class="panel-top">
+          <div class="panel-title">
+            <span class="pill-badge pill-ai">Gemini AI • Live Web Search</span>
+            <span id="aiStatusText">Ready</span>
+          </div>
+          <button type="button" class="btn btn-outline" data-action="close-ai-panel">Close</button>
+        </div>
+        <div id="aiOutputText" class="ai-output"></div>
+        <div id="aiSourcesWrap" style="display:flex;flex-direction:column;gap:6px;">
+          <span class="row-label">Verified Live Sources:</span>
+          <div id="aiSourcesList" class="ai-sources"></div>
+        </div>
+      </section>
+
+      <!-- 3. TIER 1: EXACT MATCHES -->
+      <section class="panel" id="tier1Section">
+        <div class="panel-top">
+          <div class="panel-title">
+            <span class="pill-badge pill-tier1">Tier 1 • Exact Matches</span>
+            <span id="tier1Count">0 Exact Matches</span>
+          </div>
+          <span style="font-size:0.76rem;color:var(--text-soft);font-weight:700;">Exact Place + Type + BHK + Within Budget</span>
+        </div>
+        <div id="tier1Grid" class="results-grid"></div>
+      </section>
+
+      <!-- 4. TIER 2: SAME PLACE, DIFFERENT PRICE OR BHK -->
+      <section class="panel" id="tier2Section">
+        <div class="panel-top">
+          <div class="panel-title">
+            <span class="pill-badge pill-tier2">Tier 2 • Same Place, Different Price or BHK</span>
+            <span id="tier2Count">0 Matches</span>
+          </div>
+          <span style="font-size:0.76rem;color:var(--text-soft);font-weight:700;">Exact Location &amp; Property Type Locked</span>
+        </div>
+        <div id="tier2Grid" class="results-grid"></div>
+      </section>
+
+      <!-- 5. TIER 3: SAME BUDGET & TYPE, NEARBY PLACE -->
+      <section class="panel" id="tier3Section">
+        <div class="panel-top">
+          <div class="panel-title">
+            <span class="pill-badge pill-tier3">Tier 3 • Same Budget &amp; Type, Nearby Place</span>
+            <span id="tier3Count">0 Matches</span>
+          </div>
+          <span style="font-size:0.76rem;color:var(--text-soft);font-weight:700;">Budget, BHK &amp; Type Locked in Nearby Areas</span>
+        </div>
+        <div id="tier3Grid" class="results-grid"></div>
+      </section>
+
+      <!-- 6. DIRECT LIVE MULTI-PLATFORM SEARCH LAUNCHERS -->
+      <section class="panel" aria-label="Direct multi-platform search launchers">
+        <div class="panel-top">
+          <div class="panel-title">
+            <span class="pill-badge">Direct Live Platforms</span>
+            <span id="platformSummary">Pre-filled with your active query</span>
+          </div>
+        </div>
+        <div id="platformLinks" class="plat-links"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- GEMINI AI SETTINGS MODAL -->
+  <div id="aiSettingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="aiSettingsTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="aiSettingsTitle">Gemini AI Settings (Netlify + Local Fallback)</h2>
+        <button type="button" class="btn btn-outline" data-action="close-modal" data-modal="aiSettingsModal">&times;</button>
+      </div>
+      <div class="step-box">
+        <strong>Hosted on Netlify?</strong> You do <u>not</u> need a key here — <strong>Live Gemini AI Search</strong> automatically calls <code>/api/search</code>.<br /><br />
+        <strong>Testing locally on your HP or phone?</strong> Paste your Gemini API key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:var(--indigo);font-weight:800;">aistudio.google.com/apikey ↗</a> below. It stays strictly in this browser's <code>localStorage</code>.
+      </div>
+      <div class="field">
+        <label for="geminiKeyInput">Gemini API Key (Optional Local Testing Only)</label>
+        <input type="password" id="geminiKeyInput" placeholder="Paste your AIza... key here" autocomplete="off" />
+      </div>
+      <div id="aiKeyStatus" style="font-size:0.78rem;font-weight:700;color:var(--emerald);"></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-danger" data-action="clear-gemini-key">Remove Key</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-outline" data-action="close-modal" data-modal="aiSettingsModal">Cancel</button>
+          <button type="button" class="btn btn-emerald" data-action="save-gemini-key">Save Key</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAILS MODAL -->
+  <div id="detailsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="detailTitle">Property Details</h2>
+        <button type="button" class="btn btn-outline" data-action="close-modal" data-modal="detailsModal">&times;</button>
+      </div>
+      <div id="detailBody" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+  </div>
+
+  <!-- SAVE REAL LISTING MODAL -->
+  <div id="addModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="addTitle">+ Save Real Listing</h2>
+        <button type="button" class="btn btn-outline" data-action="close-modal" data-modal="addModal">&times;</button>
+      </div>
+      <form id="addListingForm" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="detail-specs">
+          <div class="field">
+            <label for="newTitle">Property Title *</label>
+            <input type="text" id="newTitle" required placeholder="e.g. 3 BHK Flat in Kaloor" />
+          </div>
+          <div class="field">
+            <label for="newLocation">Place / City *</label>
+            <input type="text" id="newLocation" required placeholder="e.g. Kaloor, Kochi" />
+          </div>
+          <div class="field">
+            <label for="newType">Property Type *</label>
+            <select id="newType" required>
+              <option value="House">House</option>
+              <option value="Flat">Flat</option>
+              <option value="Villa">Villa</option>
+              <option value="Plot">Plot</option>
+              <option value="Godown">Godown</option>
+              <option value="Commercial">Commercial</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="newTx">Transaction *</label>
+            <select id="newTx" required>
+              <option value="Buy">Buy</option>
+              <option value="Rent">Rent</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="newPrice">Price (INR Numbers) *</label>
+            <input type="number" id="newPrice" required min="1" placeholder="e.g. 8500000" />
+          </div>
+          <div class="field">
+            <label for="newBhk">BHK</label>
+            <input type="number" id="newBhk" min="0" max="10" placeholder="e.g. 3" />
+          </div>
+          <div class="field">
+            <label for="newSqft">Sq.Ft</label>
+            <input type="number" id="newSqft" min="0" placeholder="e.g. 1650" />
+          </div>
+          <div class="field">
+            <label for="newCents">Cents</label>
+            <input type="number" id="newCents" min="0" step="0.01" placeholder="e.g. 7.5" />
+          </div>
+          <div class="field">
+            <label for="newPhone">Public Phone (Optional)</label>
+            <input type="tel" id="newPhone" placeholder="Leave blank if protected" />
+          </div>
+          <div class="field">
+            <label for="newSource">Source Platform</label>
+            <input type="text" id="newSource" placeholder="e.g. 99acres, Magicbricks, YouTube" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="newUrl">Live Listing URL</label>
+          <input type="url" id="newUrl" placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label for="newNotes">Notes</label>
+          <textarea id="newNotes" rows="2" placeholder="Landmark, parking, road access..."></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn btn-outline" data-action="close-modal" data-modal="addModal">Cancel</button>
+          <button type="submit" class="btn btn-emerald">Save Listing</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer>
+    <div class="container footer-inner">
+      <span><strong>Property Buddy</strong> — Jacy App Developers • Where the technology begins</span>
+      <span>Zero-CDN • Netlify <code>/api/search</code> + Gemini Live Search • 3-Tier Ironclad Matching</span>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      'use strict';
+
+      try {
+        // =================================================================
+        // 1. SAFE HELPERS
+        // =================================================================
+        function $(id) { return document.getElementById(id); }
+        function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+        function esc(value) {
+          if (value === null || value === undefined) return '';
+          return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function showToast(msg) {
+          var el = $('toast');
+          if (!el) return;
+          el.textContent = msg;
+          el.classList.add('show');
+          clearTimeout(showToast._timer);
+          showToast._timer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+        }
+
+        function openModal(id) {
+          var el = $(id);
+          if (el) el.classList.add('open');
+        }
+
+        function closeModal(id) {
+          var el = $(id);
+          if (el) el.classList.remove('open');
+        }
+
+        function copyText(text) {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Copied: ' + text);
+          } catch (e) {
+            showToast('Could not copy');
+          }
+        }
+
+        function formatINR(num) {
+          var n = Number(num);
+          if (!Number.isFinite(n) || n <= 0) return 'Price on request';
+          return '₹' + Math.round(n).toLocaleString('en-IN');
+        }
+
+        function formatShortINR(num) {
+          var n = Number(num);
+          if (!Number.isFinite(n) || n <= 0) return '';
+          if (n >= 10000000) return '₹' + (n / 10000000).toFixed(n % 10000000 === 0 ? 0 : 2) + ' Cr';
+          if (n >= 100000) return '₹' + (n / 100000).toFixed(n % 100000 === 0 ? 0 : 2) + ' L';
+          if (n >= 1000) return '₹' + Math.round(n / 1000) + 'k';
+          return '₹' + Math.round(n);
+        }
+
+        // =================================================================
+        // 2. INLINE SVG ILLUSTRATIONS BY PROPERTY TYPE
+        // =================================================================
+        var TYPE_ART = {
+          'Flat': {
+            grad: 'linear-gradient(135deg, #4f46e5 0%, #2563eb 100%)',
+            svg: '<svg viewBox="0 0 96 80" fill="none"><rect x="14" y="14" width="32" height="58" rx="4" fill="rgba(255,255,255,0.28)" stroke="#fff" stroke-width="2"/><rect x="50" y="26" width="32" height="46" rx="4" fill="rgba(255,255,255,0.18)" stroke="#fff" stroke-width="2"/><rect x="21" y="22" width="6" height="6" rx="1" fill="#fff"/><rect x="33" y="22" width="6" height="6" rx="1" fill="#fff"/><rect x="21" y="34" width="6" height="6" rx="1" fill="#fff"/><rect x="33" y="34" width="6" height="6" rx="1" fill="#fff"/><rect x="21" y="46" width="6" height="6" rx="1" fill="#fff"/><rect x="33" y="46" width="6" height="6" rx="1" fill="#fff"/></svg>'
+          },
+          'Villa': {
+            grad: 'linear-gradient(135deg, #059669 0%, #0d9488 100%)',
+            svg: '<svg viewBox="0 0 96 80" fill="none"><path d="M12 40L48 14L84 40" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="38" width="56" height="32" rx="4" fill="rgba(255,255,255,0.24)" stroke="#fff" stroke-width="2"/><rect x="42" y="50" width="12" height="20" rx="2" fill="#fff"/></svg>'
+          },
+          'House': {
+            grad: 'linear-gradient(135deg, #0284c7 0%, #2563eb 100%)',
+            svg: '<svg viewBox="0 0 96 80" fill="none"><path d="M18 42L48 18L78 42" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="24" y="40" width="48" height="30" rx="3" fill="rgba(255,255,255,0.24)" stroke="#fff" stroke-width="2"/><rect x="42" y="52" width="12" height="18" rx="1.5" fill="#fff"/></svg>'
+          },
+          'Plot': {
+            grad: 'linear-gradient(135deg, #16a34a 0%, #059669 100%)',
+            svg: '<svg viewBox="0 0 96 80" fill="none"><polygon points="16,58 34,26 80,26 68,60" fill="rgba(255,255,255,0.24)" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="34" cy="26" r="3.5" fill="#fff"/><circle cx="80" cy="26" r="3.5" fill="#fff"/><circle cx="68" cy="60" r="3.5" fill="#fff"/><circle cx="16" cy="58" r="3.5" fill="#fff"/></svg>'
+          },
+          'Godown': {
+            grad: 'linear-gradient(135deg, #475569 0%, #1e293b 100%)',
+            svg: '<svg viewBox="0 0 96 80" fill="none"><path d="M10 38L48 16L86 38V68H10V38Z" fill="rgba(255,255,255,0.2)" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><rect x="26" y="44" width="44" height="24" rx="2" fill="rgba(255,255,255,0.25)" stroke="#fff" stroke-width="1.8"/></svg>'
+          },
+          'Commercial': {
+            grad: 'linear-gradient(135deg, #d97706 0%, #ea580c 100%)',
+            svg: '<svg viewBox="0 0 96 80" fill="none"><rect x="20" y="16" width="56" height="54" rx="5" fill="rgba(255,255,255,0.24)" stroke="#fff" stroke-width="2.2"/><rect x="30" y="25" width="12" height="9" rx="1.5" fill="#fff"/><rect x="54" y="25" width="12" height="9" rx="1.5" fill="#fff"/><rect x="38" y="48" width="20" height="22" rx="2" fill="#fff"/></svg>'
+          }
+        };
+
+        // =================================================================
+        // 3. PLACES DIRECTORY & FUZZY AUTOCOMPLETE ("kl" -> Kaloor, etc.)
+        // =================================================================
+        var PLACES = [
+          { name: 'Kaloor', full: 'Kaloor, Kochi', region: 'Kochi', tag: 'Kochi', neighbors: ['Kathrikadavu', 'Palarivattom', 'Edappally', 'Marine Drive', 'Pachalam', 'Thammanam', 'Elamakkara'] },
+          { name: 'Kalamassery', full: 'Kalamassery, Kochi', region: 'Kochi', tag: 'Kochi', neighbors: ['Edappally', 'Kakkanad', 'Elamakkara'] },
+          { name: 'Kakkanad', full: 'Kakkanad, Kochi', region: 'Kochi', tag: 'Kochi', neighbors: ['Infopark', 'Palarivattom', 'Kalamassery', 'Vyttila'] },
+          { name: 'Marine Drive', full: 'Marine Drive, Kochi', region: 'Kochi', tag: 'Kochi', neighbors: ['Pachalam', 'Kaloor', 'Thammanam', 'Edappally', 'Elamakkara'] },
+          { name: 'Pachalam', full: 'Pachalam, Kochi', region: 'Kochi', tag: 'Kochi', neighbors: ['Marine Drive', 'Kaloor', 'Elamakkara'] },
+          { name: 'Thammanam', full: 'Thammanam, Kochi', region: 'Kochi', tag: 'Kochi', neighbors: ['Kaloor', 'Palarivattom', 'Vyttila', 'Marine Drive'] },
+          { name: 'Edappally', full: 'Edappally, Kochi', region: 'Kochi', tag: 'Kochi', neighbors: ['Kaloor', 'Palarivattom', 'Kalamassery', 'Elamakkara', 'Marine Drive'] },
+          { name: 'Elamakkara', full: 'Elamakkara, Kochi', region: 'Kochi', tag: 'Kochi', neighbors: ['Kaloor', 'Edappally', 'Pachalam', 'Marine Drive', 'Kalamassery'] },
+          { name: 'Palarivattom', full: 'Palarivattom, Kochi', region: 'Kochi', tag: 'Kochi', neighbors: ['Kaloor', 'Edappally', 'Kakkanad', 'Vyttila', 'Thammanam'] },
+          { name: 'Vyttila', full: 'Vyttila, Kochi', region: 'Kochi', tag: 'Kochi', neighbors: ['Palarivattom', 'Thammanam', 'Kakkanad'] },
+          { name: 'Kathrikadavu', full: 'Kathrikadavu, Kochi', region: 'Kochi', tag: 'Kochi', neighbors: ['Kaloor', 'Marine Drive'] },
+          { name: 'Infopark', full: 'Infopark, Kochi', region: 'Kochi', tag: 'Kochi', neighbors: ['Kakkanad'] },
+          { name: 'Kochi', full: 'Kochi (All Areas)', region: 'Kochi', tag: 'City', neighbors: ['Marine Drive', 'Kaloor', 'Kakkanad', 'Edappally', 'Elamakkara', 'Vyttila'] },
+          { name: 'Kannur', full: 'Kannur, Kerala', region: 'Kannur', tag: 'District', neighbors: [] },
+          { name: 'Dubai Marina', full: 'Dubai Marina, UAE', region: 'Dubai', tag: 'Global', neighbors: [] },
+          { name: 'London', full: 'London, UK', region: 'London', tag: 'Global', neighbors: [] }
+        ];
+
+        function scorePlace(place, rawQuery) {
+          var q = (rawQuery || '').toLowerCase().trim();
+          if (!q) return 0;
+          var name = place.name.toLowerCase();
+          var full = place.full.toLowerCase();
+          if (name === q) return 1000;
+          if (name.indexOf(q) === 0) return 850 - name.length;
+          if (full.indexOf(q) === 0) return 780 - full.length;
+          var idx = name.indexOf(q);
+          if (idx !== -1) return 640 - idx * 5 - name.length;
+          // Subsequence fuzzy match (e.g. "kl" -> Kaloor, Kalamassery)
+          var qi = 0, first = -1, last = -1, streak = 0;
+          for (var i = 0; i < name.length && qi < q.length; i++) {
+            if (name[i] === q[qi]) {
+              if (first === -1) first = i;
+              if (last === i - 1) streak++;
+              last = i;
+              qi++;
+            }
+          }
+          if (qi === q.length) {
+            var span = last - first + 1;
+            var kochiBonus = place.region === 'Kochi' ? 95 : 0;
+            return 450 + kochiBonus + streak * 30 - span * 8 - first * 10;
+          }
+          return 0;
+        }
+
+        function highlightText(text, query) {
+          var q = (query || '').toLowerCase().trim();
+          if (!q) return esc(text);
+          var lower = text.toLowerCase();
+          var idx = lower.indexOf(q);
+          if (idx !== -1) {
+            return esc(text.slice(0, idx)) +
+              '<span class="ac-match">' + esc(text.slice(idx, idx + q.length)) + '</span>' +
+              esc(text.slice(idx + q.length));
+          }
+          var qi = 0, out = '';
+          for (var i = 0; i < text.length; i++) {
+            if (qi < q.length && lower[i] === q[qi]) {
+              out += '<span class="ac-match">' + esc(text[i]) + '</span>';
+              qi++;
+            } else {
+              out += esc(text[i]);
+            }
+          }
+          return out;
+        }
+
+        function getPlaceSuggestions(query) {
+          if (!query || !query.trim()) return PLACES.slice(0, 8);
+          return PLACES
+            .map(function (p) { return { place: p, score: scorePlace(p, query) }; })
+            .filter(function (x) { return x.score > 0; })
+            .sort(function (a, b) { return b.score - a.score; })
+            .slice(0, 8)
+            .map(function (x) { return x.place; });
+        }
+
+        // =================================================================
+        // 4. PRE-LOADED REALISTIC LISTINGS (Kochi / Kannur / Worldwide)
+        // =================================================================
+        var BASE_LISTINGS = [
+          // Marine Drive Flats
+          { id: 'md-fl-1', title: 'Purva GrandBay — 3 BHK Waterfront Flat', place: 'Marine Drive', location: 'Marine Drive, Kochi', type: 'Flat', tx: 'Buy', price: 17900000, bhk: 3, sqft: 1892, cents: 0, phone: '+91 80 4455 5555', role: 'Official Builder Sales', source: '99acres', url: 'https://www.99acres.com/property-in-marine-drive-kochi-1-point-5-crores-to-2-crores-ffid-page-2', notes: '₹1.79–2.00 Cr range, ready to move waterfront flat.' },
+          { id: 'md-fl-2', title: 'Peevees Triton — 3 BHK Flat', place: 'Marine Drive', location: 'Marine Drive, Kochi', type: 'Flat', tx: 'Buy', price: 17000000, bhk: 3, sqft: 1620, cents: 0, phone: '', role: 'Owner on Platform', source: '99acres', url: 'https://www.99acres.com/property-in-marine-drive-kochi-1-point-5-crores-to-2-crores-ffid-page-2', notes: '1,620 sq.ft super built-up directly in Marine Drive.' },
+          { id: 'md-fl-3', title: 'ABAD Marine Plaza — 3 BHK Flat', place: 'Marine Drive', location: 'Marine Drive, Kochi', type: 'Flat', tx: 'Buy', price: 16000000, bhk: 3, sqft: 1700, cents: 0, phone: '+91 484 401 4444', role: 'Official Builder Sales', source: '99acres', url: 'https://www.99acres.com/flats-in-marine-drive-kochi-1-crore-to-2-crores-ffid', notes: 'Ready to move directly in Marine Drive.' },
+          { id: 'md-fl-4', title: 'Prasanna Vihar Towers — 3 BHK Flat', place: 'Marine Drive', location: 'Marine Drive, Kochi', type: 'Flat', tx: 'Buy', price: 20000000, bhk: 3, sqft: 1500, cents: 0, phone: '', role: 'Owner on Platform', source: '99acres', url: 'https://www.99acres.com/flats-in-marine-drive-kochi-1-crore-to-2-crores-ffid', notes: 'Direct owner listing, 3rd of 10 floors.' },
+          { id: 'md-fl-5', title: "Prestige Neptune's Courtyard — 4 BHK", place: 'Marine Drive', location: 'Marine Drive, Kochi', type: 'Flat', tx: 'Buy', price: 17700000, bhk: 4, sqft: 2296, cents: 0, phone: '+91 484 401 4444', role: 'Official Builder Sales', source: 'Housing.com', url: 'https://housing.com/in/buy/kochi/marine-drive-gid/4bhk-in-1-point-5-crores-to-2-crores-fid/', notes: 'Waterfront gated community in Marine Drive.' },
+
+          // Independent Houses (Pachalam, Kaloor, Thammanam, Edappally, Elamakkara)
+          { id: 'hs-pach-1', title: '4 BHK Independent House — Pachalam', place: 'Pachalam', location: 'Pachalam, Kochi', type: 'House', tx: 'Buy', price: 18500000, bhk: 4, sqft: 2150, cents: 6, phone: '', role: 'Owner (Avin Francis)', source: 'Housing.com', url: 'https://housing.com/in/buy/kochi/marine-drive-gid/4bhk-in-1-point-5-crores-to-2-crores-fid/', notes: 'Near Saraswati Vidyaniketan & Aster Medcity; ~2.7 km from Town Hall Metro.' },
+          { id: 'hs-kal-1', title: '4 BHK House — Mather Asteroid, Kaloor', place: 'Kaloor', location: 'Kaloor, Kochi', type: 'House', tx: 'Buy', price: 15600000, bhk: 4, sqft: 2069, cents: 5.5, phone: '', role: 'Owner on Platform', source: 'Housing.com', url: 'https://housing.com/in/buy/kochi/marine-drive-gid/4bhk-in-1-point-5-crores-to-2-crores-fid/', notes: 'Near Greets Public School & Lisie Hospital; ~0.9 km from Kaloor Metro.' },
+          { id: 'hs-tham-1', title: '4 BHK House — TBPL PB Zaire, Thammanam', place: 'Thammanam', location: 'Thammanam, Kochi', type: 'House', tx: 'Buy', price: 19000000, bhk: 4, sqft: 1750, cents: 5, phone: '', role: 'Owner on Platform', source: 'Housing.com', url: 'https://housing.com/in/buy/kochi/marine-drive-gid/4bhk-in-1-point-5-crores-to-2-crores-fid/', notes: 'Ready-to-move family house in Thammanam.' },
+          { id: 'hs-eda-1', title: '4.5 BHK Independent House — Edappally', place: 'Edappally', location: 'Edappally, Kochi', type: 'House', tx: 'Buy', price: 20000000, bhk: 4, sqft: 2000, cents: 6, phone: '', role: 'Owner on Platform', source: 'Housing.com', url: 'https://housing.com/in/buy/kochi/marine-drive-gid/4bhk-in-1-point-5-crores-to-2-crores-fid/', notes: 'Near Lulu Mall & NH-66.' },
+          { id: 'hs-ela-1', title: '3 BHK House — Elamakkara (Under 80L)', place: 'Elamakkara', location: 'Elamakkara, Kochi', type: 'House', tx: 'Buy', price: 7800000, bhk: 3, sqft: 1580, cents: 4.5, phone: '', role: 'Owner on Platform', source: 'KeralaRealEstate', url: 'https://www.keralarealestate.com/', notes: 'Prime residential area near Bhavans Vidya Mandir.' },
+
+          // Kaloor & Kathrikadavu Flats
+          { id: 'fl-kal-1', title: '3 BHK Metro-Access Flat — Kaloor', place: 'Kaloor', location: 'Kaloor, Kochi', type: 'Flat', tx: 'Buy', price: 8200000, bhk: 3, sqft: 1620, cents: 0, phone: '+91 484 234 5501', role: 'Official Builder Sales', source: '99acres', url: 'https://www.99acres.com/property-in-kaloor-kochi-ffid', notes: '200m from Kaloor Metro Station, covered parking & lift.' },
+          { id: 'fl-kat-1', title: '2 BHK Smart Flat — Kathrikadavu', place: 'Kathrikadavu', location: 'Kathrikadavu, Kochi', type: 'Flat', tx: 'Rent', price: 24000, bhk: 2, sqft: 1180, cents: 0, phone: '', role: 'Owner on Platform', source: 'NoBroker', url: 'https://www.nobroker.in/', notes: 'Zero brokerage apartment near Kaloor Junction.' },
+
+          // Villas (Kannur & Kochi)
+          { id: 'vl-kn-1', title: '3 BHK Independent Villa — Mele Chovva, Kannur', place: 'Kannur', location: 'Mele Chovva, Kannur', type: 'Villa', tx: 'Buy', price: 20000000, bhk: 3, sqft: 2400, cents: 30, phone: '', role: 'Owner on Platform', source: '99acres', url: 'https://www.99acres.com/3-bhk-independent-house-in-kannur-1-point-5-crores-to-2-crores-ffid', notes: '30 cents plot area, owner-listed on 99acres.' },
+          { id: 'vl-kn-2', title: '3 BHK Villa — Champad, Kannur', place: 'Kannur', location: 'Champad, Kannur', type: 'Villa', tx: 'Buy', price: 6900000, bhk: 3, sqft: 1900, cents: 6, phone: '+91 70258 92205', role: 'Public YouTube Contact', source: 'YouTube', url: 'https://www.youtube.com/watch?v=1WPqJ0PQIuE', notes: '6 cents, 1,900–2,107 sq.ft via BookPropertyVisit.' },
+          { id: 'vl-vy-1', title: '4 BHK Waterfront Villa — Vyttila', place: 'Vyttila', location: 'Vyttila, Kochi', type: 'Villa', tx: 'Buy', price: 19500000, bhk: 4, sqft: 2650, cents: 7, phone: '', role: 'Owner on Platform', source: 'Housing.com', url: 'https://housing.com/', notes: 'Private garden, 2 covered car parks.' },
+
+          // Plots, Godown, Commercial
+          { id: 'pl-1', title: '5.5 Cents Residential Plot — Kakkanad', place: 'Kakkanad', location: 'Kakkanad, Kochi', type: 'Plot', tx: 'Buy', price: 4950000, bhk: 0, sqft: 2396, cents: 5.5, phone: '', role: 'Owner on Platform', source: '99acres', url: 'https://www.99acres.com/residential-land-in-kakkanad-kochi-ffid', notes: 'Square residential plot near Infopark, Kochi.' },
+          { id: 'gd-1', title: '4,500 Sq.Ft Industrial Godown — Kalamassery', place: 'Kalamassery', location: 'Kalamassery, Kochi', type: 'Godown', tx: 'Rent', price: 115000, bhk: 0, sqft: 4500, cents: 0, phone: '+91 98470 11223', role: 'Local Agency', source: '99acres', url: 'https://www.99acres.com/warehouse-godown-for-rent-in-kalamassery-kochi-ffid', notes: 'Container truck access, 3-phase power, 24ft ceiling.' },
+          { id: 'cm-1', title: '950 Sq.Ft Corner Shop — Kaloor Junction', place: 'Kaloor', location: 'Kaloor, Kochi', type: 'Commercial', tx: 'Rent', price: 65000, bhk: 0, sqft: 950, cents: 0, phone: '+91 484 234 7710', role: 'Local Agency', source: 'Magicbricks', url: 'https://www.magicbricks.com/commercial-shops-for-rent-in-kaloor-kochi-pppfr', notes: 'High footfall commercial space ideal for showroom.' },
+          { id: 'cm-2', title: '2,200 Sq.Ft Plug & Play Office — Infopark', place: 'Infopark', location: 'Infopark, Kochi', type: 'Commercial', tx: 'Rent', price: 132000, bhk: 0, sqft: 2200, cents: 0, phone: '+91 484 241 5200', role: 'Official Builder Sales', source: '99acres', url: 'https://www.99acres.com/office-space-for-rent-in-infopark-kochi-ffid', notes: '35 workstations, conference room & power backup.' },
+
+          // Worldwide
+          { id: 'fl-dub-1', title: '2 BHK Marina View Apartment — Dubai Marina', place: 'Dubai Marina', location: 'Dubai Marina, UAE', type: 'Flat', tx: 'Buy', price: 42000000, bhk: 2, sqft: 1320, cents: 0, phone: '', role: 'Owner on Platform', source: 'Property Finder', url: 'https://www.propertyfinder.ae/', notes: 'High-floor waterfront residence (~1.85M AED).' },
+          { id: 'hs-lon-1', title: '4 BHK Victorian Family House — London', place: 'London', location: 'London, UK', type: 'House', tx: 'Buy', price: 68000000, bhk: 4, sqft: 2100, cents: 0, phone: '', role: 'Owner on Platform', source: 'Rightmove', url: 'https://www.rightmove.co.uk/', notes: 'Terrace home with private garden.' }
+        ];
+
+        // =================================================================
+        // 5. STORAGE & STATE
+        // =================================================================
+        var STORAGE_KEY = 'pb_jacy_custom_v5';
+        var THEME_KEY = 'pb_jacy_theme_v5';
+        var GEMINI_KEY_STORAGE = 'pb_jacy_gemini_key_v1';
+        var state = { tx: 'All', type: 'All', selectedPlace: '' };
+
+        function loadCustom() {
+          try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            var arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+          } catch (e) { return []; }
+        }
+        function saveCustom(arr) {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
+          catch (e) { showToast('Could not save to localStorage'); }
+        }
+        function getGeminiKey() {
+          try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim(); }
+          catch (e) { return ''; }
+        }
+        function updateAiKeyBadge() {
+          var key = getGeminiKey();
+          var btn = $('aiSettingsBtn');
+          if (btn) btn.textContent = key ? 'Gemini AI: Local Key' : 'Gemini AI Settings';
+          var st = $('aiKeyStatus');
+          if (st) st.textContent = key ? 'Local Gemini key saved in browser localStorage.' : 'Using Netlify /api/search automatically when hosted. Optional key only needed locally.';
+        }
+        function getAllListings() {
+          return loadCustom().concat(BASE_LISTINGS);
+        }
+
+        // =================================================================
+        // 6. LIVE GEMINI AI SEARCH (Netlify /api/search -> localStorage fallback)
+        // =================================================================
+        async function runGeminiLiveSearch() {
+          var rawQ = $('searchInput') ? $('searchInput').value.trim() : '';
+          var locQ = $('locationInput') ? $('locationInput').value.trim() : '';
+          var bhkQ = parseInt($('bhkSelect') ? $('bhkSelect').value : '0', 10) || 0;
+          var budgetQ = $('budgetInput') ? $('budgetInput').value.trim() : '';
+
+          var payloadForServer = {
+            query: rawQ || [bhkQ ? bhkQ + ' BHK' : '', state.type !== 'All' ? state.type : '', state.tx !== 'All' ? state.tx : '', locQ, budgetQ ? 'under ' + budgetQ : ''].filter(Boolean).join(' ').trim(),
+            location: locQ || state.selectedPlace || '',
+            type: state.type !== 'All' ? state.type : '',
+            bhk: bhkQ || '',
+            budget: budgetQ || '',
+            transaction: state.tx !== 'All' ? state.tx : ''
+          };
+
+          var panel = $('aiResultsPanel');
+          var statusEl = $('aiStatusText');
+          var outEl = $('aiOutputText');
+          var srcEl = $('aiSourcesList');
+          var btn = $('liveAiBtn');
+
+          if (panel) panel.classList.add('open');
+          if (statusEl) statusEl.textContent = 'Searching live web via /api/search...';
+          if (outEl) outEl.textContent = 'Checking 99acres, Magicbricks, Housing.com, NoBroker, OLX India, KeralaRealEstate, YouTube, Instagram, and Facebook...';
+          if (srcEl) srcEl.innerHTML = '';
+          if (btn) btn.innerHTML = '<span class="spinner"></span> Searching...';
+
+          try {
+            var usedEndpoint = 'Netlify /api/search';
+            var text = '';
+            var chunks = [];
+            var serverOk = false;
+
+            try {
+              var sRes = await fetch('/api/search', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payloadForServer)
+              });
+              if (sRes.ok) {
+                var sData = await sRes.json();
+                text = sData.text || '';
+                chunks = (sData.grounding && sData.grounding.groundingChunks) || [];
+                serverOk = true;
+              }
+            } catch (e) {
+              serverOk = false;
+            }
+
+            if (!serverOk) {
+              var localKey = getGeminiKey();
+              if (!localKey) {
+                if (statusEl) statusEl.textContent = 'Setup Needed for Local Testing';
+                if (outEl) outEl.textContent = 'Could not reach Netlify /api/search (normal when opened directly as a local file).\n\nClick "Gemini AI Settings" in the header to optionally paste your Gemini API key for direct live web search on this device.';
+                return;
+              }
+              usedEndpoint = 'Direct Gemini API (local key)';
+              var apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(localKey);
+              var gRes = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{
+                    parts: [{
+                      text: 'You are Property Buddy AI. Find real, current property listings for: "' + payloadForServer.query + '". ' +
+                        'Check 99acres, Magicbricks, Housing.com, NoBroker, OLX India, KeralaRealEstate, YouTube, Instagram, and Facebook. ' +
+                        'Group into: 1) EXACT MATCHES, 2) SAME PLACE / DIFFERENT PRICE OR BHK, 3) NEARBY AREA / SAME BUDGET. ' +
+                        'Include title, price, BHK, sq.ft/cents, and direct source URL.'
+                    }]
+                  }],
+                  tools: [{ google_search: {} }]
+                })
+              });
+              if (!gRes.ok) {
+                var errTxt = await gRes.text();
+                throw new Error('Gemini API Error (' + gRes.status + '): ' + errTxt.slice(0, 180));
+              }
+              var gData = await gRes.json();
+              var cand = gData.candidates && gData.candidates[0];
+              text = (cand && cand.content && cand.content.parts && cand.content.parts[0] && cand.content.parts[0].text) || 'No response text returned.';
+              chunks = (cand && cand.groundingMetadata && cand.groundingMetadata.groundingChunks) || [];
+            }
+
+            if (outEl) outEl.textContent = text;
+            if (statusEl) statusEl.textContent = usedEndpoint + ' • "' + (payloadForServer.query || 'All') + '"';
+
+            var seen = {};
+            var pills = [];
+            chunks.forEach(function (ch) {
+              var w = ch && ch.web;
+              if (w && w.uri && !seen[w.uri]) {
+                seen[w.uri] = true;
+                pills.push('<a class="source-pill" href="' + esc(w.uri) + '" target="_blank" rel="noopener noreferrer">' + esc(w.title || w.uri) + ' ↗</a>');
+              }
+            });
+            if (srcEl) {
+              srcEl.innerHTML = pills.length ? pills.join('') : '<span style="font-size:0.78rem;color:var(--text-soft);">No external source links returned for this query.</span>';
+            }
+          } catch (err) {
+            if (statusEl) statusEl.textContent = 'Error';
+            if (outEl) outEl.textContent = 'Live search failed: ' + (err && err.message ? err.message : String(err));
+          } finally {
+            if (btn) btn.textContent = 'Live Gemini AI Search';
+          }
+        }
+
+        // =================================================================
+        // 7. AUTO-CORRECTION & WORD-TO-NUMBER BUDGET PARSER
+        // =================================================================
+        var WORD_NUMS = {
+          one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+          ten: 10, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50,
+          sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100
+        };
+        var MULT = {
+          k: 1000, thousand: 1000,
+          l: 100000, lac: 100000, lacs: 100000, lakh: 100000, lakhs: 100000,
+          cr: 10000000, crore: 10000000, crores: 10000000,
+          m: 22500000, million: 22500000
+        };
+
+        function applyAutoCorrections(raw) {
+          var s = raw || '';
+          var fixes = [];
+          var rules = [
+            { re: /\bonce\s+here\b/gi, rep: 'one crore', label: '"once here" → "one crore"' },
+            { re: /\bone\s+core\b/gi, rep: 'one crore', label: '"one core" → "one crore"' },
+            { re: /\bgodon\b|\bgo-?downs?\b/gi, rep: 'godown', label: '"godon" → "godown"' },
+            { re: /\bmarin\s+drive\b/gi, rep: 'Marine Drive', label: '"marin drive" → "Marine Drive"' },
+            { re: /\bkakanad\b/gi, rep: 'Kakkanad', label: '"kakanad" → "Kakkanad"' },
+            { re: /\bedapally\b/gi, rep: 'Edappally', label: '"edapally" → "Edappally"' },
+            { re: /\bkalor\b/gi, rep: 'Kaloor', label: '"kalor" → "Kaloor"' }
+          ];
+          rules.forEach(function (r) {
+            if (r.re.test(s)) {
+              fixes.push(r.label);
+              s = s.replace(r.re, r.rep);
+            }
+          });
+          return { text: s, fixes: fixes };
+        }
+
+        function parseBudget(raw) {
+          if (!raw || typeof raw !== 'string') return null;
+          var corrected = applyAutoCorrections(raw).text.toLowerCase();
+          var isGlobal = /\baed\b|\busd\b|\bmillion\b/.test(corrected);
+          var txt = corrected
+            .replace(/(\d)(cr|crore|crores|l|lakh|lakhs|lac|lacs|k|thousand|m|million)\b/g, '$1 $2')
+            .replace(/,/g, '')
+            .trim();
+          var tokens = txt.split(/[\s-]+/).filter(Boolean);
+          var total = 0, current = 0, found = false;
+          for (var i = 0; i < tokens.length; i++) {
+            var t = tokens[i];
+            if (/^\d+(\.\d+)?$/.test(t)) {
+              current += parseFloat(t); found = true;
+            } else if (Object.prototype.hasOwnProperty.call(WORD_NUMS, t)) {
+              current += WORD_NUMS[t]; found = true;
+            } else if (Object.prototype.hasOwnProperty.call(MULT, t)) {
+              var factor = (t === 'million' || t === 'm') ? (isGlobal ? 22500000 : 1000000) : MULT[t];
+              total += (current === 0 ? 1 : current) * factor;
+              current = 0; found = true;
+            }
+          }
+          total += current;
+          if (!found || !Number.isFinite(total) || total <= 0) return null;
+          return Math.round(total);
+        }
+
+        function parseQuery(rawQ) {
+          var corr = applyAutoCorrections(rawQ || '');
+          var s = corr.text.toLowerCase();
+          var out = { fixes: corr.fixes, type: null, tx: null, bhk: 0, budget: null, place: '' };
+
+          if (/\bgodown|\bwarehouse/.test(s)) out.type = 'Godown';
+          else if (/\bplot|\bland/.test(s)) out.type = 'Plot';
+          else if (/\bflat|\bapartment/.test(s)) out.type = 'Flat';
+          else if (/\bvilla/.test(s)) out.type = 'Villa';
+          else if (/\bhouse/.test(s)) out.type = 'House';
+          else if (/\bshop|\boffice|\bcommercial/.test(s)) out.type = 'Commercial';
+
+          if (/\brent|\blease/.test(s)) out.tx = 'Rent';
+          else if (/\bbuy|\bsale/.test(s)) out.tx = 'Buy';
+
+          var bhkM = s.match(/\b([1-5])\s*bhk\b/);
+          if (bhkM) out.bhk = parseInt(bhkM[1], 10);
+
+          var bM = s.match(/\b((?:\d+(?:\.\d+)?|one|two|three|four|five|ten|fifty|eighty|hundred)\s*(?:crores?|cr|lakhs?|lacs?|l|k|thousand|million)(?:\s*aed)?)\b/);
+          if (bM) out.budget = parseBudget(bM[1]);
+
+          var sortedPlaces = PLACES.slice().sort(function (a, b) { return b.name.length - a.name.length; });
+          for (var i = 0; i < sortedPlaces.length; i++) {
+            if (s.indexOf(sortedPlaces[i].name.toLowerCase()) !== -1) {
+              out.place = sortedPlaces[i].name;
+              break;
+            }
+          }
+          return out;
+        }
+
+        // =================================================================
+        // 8. CARD RENDERER & 3-TIER ENGINE
+        // =================================================================
+        function buildCard(item, tier, reason) {
+          var art = TYPE_ART[item.type] || TYPE_ART['House'];
+          var hasPhone = Boolean(item.phone && item.phone.trim());
+          var tel = hasPhone ? item.phone.replace(/[^\d+]/g, '') : '';
+          var wa = hasPhone ? item.phone.replace(/[^\d]/g, '') : '';
+          var tierBadge = tier === 1
+            ? '<span class="badge badge-t1">Tier 1 • Exact</span>'
+            : (tier === 2
+              ? '<span class="badge badge-t2">Tier 2 • Same Place</span>'
+              : '<span class="badge badge-t3">Tier 3 • Nearby</span>');
+
+          var contactHtml = hasPhone
+            ? '<div class="contact-block">' +
+              '<div class="contact-top"><span class="contact-role">' + esc(item.role || 'Public Contact') + '</span><a class="contact-num" href="tel:' + esc(tel) + '">' + esc(item.phone) + '</a></div>' +
+              '<div class="contact-actions">' +
+              '<a class="btn btn-emerald" href="tel:' + esc(tel) + '">Call</a>' +
+              '<a class="btn btn-indigo" href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener noreferrer">WhatsApp</a>' +
+              '<button type="button" class="btn btn-outline" data-action="copy-phone" data-phone="' + esc(item.phone) + '">Copy</button>' +
+              '</div></div>'
+            : '<div class="contact-block protected">' +
+              '<div class="contact-top"><span class="contact-role">' + esc(item.role || 'Owner on Platform') + '</span><span class="contact-num">Protected on portal</span></div>' +
+              '<div class="contact-actions">' +
+              (item.url ? '<a class="btn btn-indigo" href="' + esc(item.url) + '" target="_blank" rel="noopener noreferrer">Reveal Owner ↗</a>' : '') +
+              '</div></div>';
+
+          return '<article class="card tier-' + tier + '">' +
+            '<div class="card-art" style="background:' + art.grad + ';">' +
+            '<div class="card-art-info">' +
+            '<span class="art-type">' + esc(item.type) + ' • ' + esc(item.tx) + '</span>' +
+            '<div class="art-price">' + esc(formatShortINR(item.price)) + (item.tx === 'Rent' ? '/mo' : '') + '</div>' +
+            '<div class="art-sub">' + esc(formatINR(item.price)) + '</div>' +
+            '</div>' + art.svg +
+            '</div>' +
+            '<div class="card-head">' +
+            '<div class="badge-row">' + tierBadge +
+            '<span class="badge badge-source">' + esc(item.source || 'Direct') + '</span></div>' +
+            '<h3 class="card-title">' + esc(item.title) + '</h3>' +
+            '<p class="card-loc">📍 ' + esc(item.location) + '</p>' +
+            '</div>' +
+            '<div class="card-body">' +
+            (reason ? '<span class="reason-pill ' + (tier === 2 ? 'blue' : '') + '">' + esc(reason) + '</span>' : '') +
+            '<div class="spec-grid">' +
+            (item.bhk > 0 ? '<span class="spec">' + item.bhk + ' BHK</span>' : '') +
+            (item.sqft > 0 ? '<span class="spec">' + item.sqft.toLocaleString('en-IN') + ' sq.ft</span>' : '') +
+            (item.cents > 0 ? '<span class="spec">' + item.cents + ' cents</span>' : '') +
+            '</div>' +
+            (item.notes ? '<p class="notes">' + esc(item.notes) + '</p>' : '') +
+            contactHtml +
+            '</div>' +
+            '<div class="card-footer">' +
+            '<button type="button" class="btn btn-outline" data-action="view-details" data-id="' + esc(item.id) + '">Details</button>' +
+            (item.url ? '<a class="btn btn-indigo" href="' + esc(item.url) + '" target="_blank" rel="noopener noreferrer">Open Listing ↗</a>' : '') +
+            (String(item.id).indexOf('custom-') === 0 ? '<button type="button" class="btn btn-danger" data-action="delete-custom" data-id="' + esc(item.id) + '">Delete</button>' : '') +
+            '</div></article>';
+        }
+
+        function render() {
+          var searchVal = $('searchInput') ? $('searchInput').value.trim() : '';
+          var locVal = $('locationInput') ? $('locationInput').value.trim() : '';
+          var bhkVal = parseInt($('bhkSelect') ? $('bhkSelect').value : '0', 10) || 0;
+          var budgetRaw = $('budgetInput') ? $('budgetInput').value.trim() : '';
+
+          if ($('clearSearchBtn')) $('clearSearchBtn').classList.toggle('show', searchVal.length > 0);
+
+          var pq = parseQuery(searchVal);
+          var formBudget = parseBudget(budgetRaw);
+          if ($('budgetHint')) $('budgetHint').textContent = formBudget ? ('Parsed: ' + formatINR(formBudget)) : '';
+
+          var effType = state.type !== 'All' ? state.type : (pq.type || 'All');
+          var effTx = state.tx !== 'All' ? state.tx : (pq.tx || 'All');
+          var effPlace = locVal || state.selectedPlace || pq.place || '';
+          var effBhk = bhkVal || pq.bhk || 0;
+          var effMaxBudget = formBudget || pq.budget || 0;
+
+          $$('.tx-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tx') === state.tx); });
+          $$('.type-chip').forEach(function (c) { c.classList.toggle('active', c.getAttribute('data-type') === state.type); });
+
+          var chips = [];
+          pq.fixes.forEach(function (f) { chips.push('<span class="intent-chip corrected">Auto-fix: ' + esc(f) + '</span>'); });
+          chips.push('<span class="intent-chip ' + (effTx !== 'All' ? 'locked' : '') + '">Tx: ' + esc(effTx) + '</span>');
+          chips.push('<span class="intent-chip ' + (effType !== 'All' ? 'locked' : '') + '">Type: ' + esc(effType) + '</span>');
+          chips.push('<span class="intent-chip ' + (effPlace ? 'locked' : '') + '">Location: ' + esc(effPlace || 'All') + '</span>');
+          if (effBhk) chips.push('<span class="intent-chip locked">' + effBhk + (effBhk >= 5 ? '+ ' : ' ') + 'BHK</span>');
+          if (effMaxBudget) chips.push('<span class="intent-chip locked">Max: ' + esc(formatShortINR(effMaxBudget)) + '</span>');
+          if ($('intentChips')) $('intentChips').innerHTML = chips.join('');
+
+          var all = getAllListings();
+          var placeObj = PLACES.find(function (p) { return p.name.toLowerCase() === effPlace.toLowerCase(); });
+          var neighborSet = (placeObj && placeObj.neighbors) ? placeObj.neighbors.map(function (n) { return n.toLowerCase(); }) : [];
+          var targetRegion = placeObj ? placeObj.region : '';
+
+          var tier1 = [], tier2 = [], tier3 = [];
+          all.forEach(function (item) {
+            var iPlace = (item.place || '').toLowerCase();
+            var iLoc = (item.location || '').toLowerCase();
+            var iType = (item.type || '').toLowerCase();
+            var iTx = (item.tx || '').toLowerCase();
+
+            var matchType = effType === 'All' || iType === effType.toLowerCase();
+            var matchTx = effTx === 'All' || iTx === effTx.toLowerCase();
+            var matchPlace = !effPlace ||
+              (effPlace.toLowerCase() === 'kochi'
+                ? (iLoc.indexOf('kochi') !== -1 || iLoc.indexOf('ernakulam') !== -1)
+                : (iPlace === effPlace.toLowerCase() || iLoc.indexOf(effPlace.toLowerCase()) !== -1));
+            var matchBhk = !effBhk || (effBhk >= 5 ? item.bhk >= 5 : item.bhk === effBhk);
+            var matchMaxB = !effMaxBudget || item.price <= effMaxBudget;
+
+            if (matchType && matchTx && matchPlace && matchBhk && matchMaxB) {
+              tier1.push({ item: item, reason: '' });
+            } else if (matchPlace && matchType && (effPlace || effType !== 'All')) {
+              var r2 = [];
+              if (!matchMaxB) r2.push('Different price');
+              if (!matchBhk && effBhk) r2.push(item.bhk ? item.bhk + ' BHK' : 'Other size');
+              if (!matchTx && effTx !== 'All') r2.push(item.tx);
+              tier2.push({ item: item, reason: 'Same place • ' + (r2.join(' / ') || 'Flexible filter') });
+            } else if (matchType && matchMaxB && matchBhk) {
+              var isNeighbor = neighborSet.indexOf(iPlace) !== -1;
+              var sameRegion = targetRegion && iLoc.toLowerCase().indexOf(targetRegion.toLowerCase()) !== -1;
+              if (isNeighbor || sameRegion || !effPlace) {
+                tier3.push({ item: item, score: isNeighbor ? 2 : 1, reason: 'Same budget & type • ' + item.place });
+              }
+            }
+          });
+
+          tier3.sort(function (a, b) { return b.score - a.score; });
+
+          if ($('tier1Count')) $('tier1Count').textContent = tier1.length + (tier1.length === 1 ? ' Exact Match' : ' Exact Matches');
+          if ($('tier2Count')) $('tier2Count').textContent = tier2.length + (tier2.length === 1 ? ' Match' : ' Matches');
+          if ($('tier3Count')) $('tier3Count').textContent = tier3.length + (tier3.length === 1 ? ' Nearby Match' : ' Nearby Matches');
+
+          if ($('tier1Grid')) {
+            $('tier1Grid').innerHTML = tier1.length > 0
+              ? tier1.map(function (x) { return buildCard(x.item, 1, ''); }).join('')
+              : '<div class="empty-box">No exact match in the built-in shortlist — see <strong>Tier 2</strong>, <strong>Tier 3</strong>, click <strong>Live Gemini AI Search</strong>, or launch the portals below.</div>';
+          }
+          if ($('tier2Grid')) {
+            $('tier2Grid').innerHTML = tier2.length > 0
+              ? tier2.slice(0, 6).map(function (x) { return buildCard(x.item, 2, x.reason); }).join('')
+              : '<div class="empty-box">All same-place options are already shown in Tier 1 above.</div>';
+          }
+          if ($('tier3Grid')) {
+            $('tier3Grid').innerHTML = tier3.length > 0
+              ? tier3.slice(0, 6).map(function (x) { return buildCard(x.item, 3, x.reason); }).join('')
+              : '<div class="empty-box">No additional nearby options with the exact same budget &amp; type — check the live platform buttons below.</div>';
+          }
+
+          var qText = [effBhk ? effBhk + ' BHK' : '', effType !== 'All' ? effType : 'property', effTx !== 'All' ? effTx : '', effPlace || 'Kochi'].filter(Boolean).join(' ');
+          var encQ = encodeURIComponent(qText);
+          var slugPlace = (effPlace || 'kochi').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          var isRent = effTx === 'Rent';
+          if ($('platformSummary')) $('platformSummary').textContent = 'Query: "' + qText + '"';
+          if ($('platformLinks')) {
+            var platforms = [
+              { name: '99acres ↗', url: 'https://www.99acres.com/search/property/' + (isRent ? 'rent' : 'buy') + '/' + slugPlace + '?keyword=' + encQ },
+              { name: 'Magicbricks ↗', url: 'https://www.magicbricks.com/property-for-' + (isRent ? 'rent' : 'sale') + '/residential-real-estate?cityName=' + encodeURIComponent(effPlace || 'Kochi') },
+              { name: 'Housing.com ↗', url: 'https://housing.com/in/' + (isRent ? 'rent' : 'buy') + '/searches/' + slugPlace },
+              { name: 'NoBroker ↗', url: 'https://www.nobroker.in/property/' + (isRent ? 'rent' : 'buy') + '/' + slugPlace + '/?searchParam=' + encQ },
+              { name: 'OLX India ↗', url: 'https://www.olx.in/items/q-' + encodeURIComponent(qText) },
+              { name: 'KeralaRealEstate ↗', url: 'https://www.keralarealestate.com/search?q=' + encQ },
+              { name: 'YouTube ↗', url: 'https://www.youtube.com/results?search_query=' + encQ },
+              { name: 'Instagram ↗', url: 'https://www.instagram.com/explore/tags/' + encodeURIComponent((effType + 'in' + (effPlace || 'kochi')).toLowerCase().replace(/[^a-z0-9]/g, '')) + '/' },
+              { name: 'Facebook ↗', url: 'https://www.facebook.com/marketplace/search/?query=' + encQ }
+            ];
+            $('platformLinks').innerHTML = platforms.map(function (p) {
+              return '<a class="plat-btn" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">' + esc(p.name) + '</a>';
+            }).join('');
+          }
+        }
+
+        // =================================================================
+        // 9. FUZZY AUTOCOMPLETE BINDINGS
+        // =================================================================
+        function bindAutocomplete(inputId, dropdownId, onSelect) {
+          var input = $(inputId);
+          var dd = $(dropdownId);
+          if (!input || !dd) return;
+          var items = [], activeIdx = -1;
+
+          function hide() { dd.classList.remove('open'); activeIdx = -1; }
+          function show() {
+            var val = input.value.trim();
+            if (inputId === 'searchInput' && val.length < 2) { hide(); return; }
+            items = getPlaceSuggestions(val);
+            if (!items.length) { hide(); return; }
+            activeIdx = 0;
+            dd.innerHTML = '<div class="ac-header">Place Suggestions</div>' +
+              items.map(function (p, i) {
+                return '<button type="button" class="ac-item' + (i === 0 ? ' active' : '') + '" data-ac-idx="' + i + '">' +
+                  '<span>📍 ' + highlightText(p.full, val) + '</span>' +
+                  '<span class="ac-tag">' + esc(p.tag) + '</span></button>';
+              }).join('');
+            dd.classList.add('open');
+          }
+
+          input.addEventListener('input', show);
+          input.addEventListener('focus', show);
+          input.addEventListener('keydown', function (e) {
+            if (!dd.classList.contains('open')) return;
+            var nodes = $$('.ac-item', dd);
+            if (e.key === 'ArrowDown' && nodes.length) {
+              e.preventDefault();
+              activeIdx = (activeIdx + 1) % nodes.length;
+              nodes.forEach(function (n, idx) { n.classList.toggle('active', idx === activeIdx); });
+            } else if (e.key === 'ArrowUp' && nodes.length) {
+              e.preventDefault();
+              activeIdx = (activeIdx - 1 + nodes.length) % nodes.length;
+              nodes.forEach(function (n, idx) { n.classList.toggle('active', idx === activeIdx); });
+            } else if (e.key === 'Enter' && activeIdx >= 0 && items[activeIdx]) {
+              e.preventDefault();
+              onSelect(items[activeIdx]);
+              hide();
+            } else if (e.key === 'Escape') {
+              hide();
+            }
+          });
+          dd.addEventListener('mousedown', function (e) {
+            var btn = e.target.closest('.ac-item');
+            if (!btn) return;
+            e.preventDefault();
+            var idx = parseInt(btn.getAttribute('data-ac-idx'), 10);
+            if (items[idx]) { onSelect(items[idx]); hide(); }
+          });
+          input.addEventListener('blur', function () { setTimeout(hide, 150); });
+        }
+
+        bindAutocomplete('searchInput', 'searchAcDropdown', function (place) {
+          state.selectedPlace = place.name;
+          if ($('searchInput')) $('searchInput').value = place.name;
+          if ($('locationInput')) $('locationInput').value = place.name;
+          showToast('Selected: ' + place.full);
+          render();
+        });
+
+        bindAutocomplete('locationInput', 'locAcDropdown', function (place) {
+          state.selectedPlace = place.name;
+          if ($('locationInput')) $('locationInput').value = place.name;
+          showToast('Selected: ' + place.full);
+          render();
+        });
+
+        // =================================================================
+        // 10. RESET & GLOBAL EVENT DELEGATION
+        // =================================================================
+        function resetAll() {
+          ['searchInput', 'locationInput', 'budgetInput'].forEach(function (id) {
+            if ($(id)) $(id).value = '';
+          });
+          if ($('bhkSelect')) $('bhkSelect').value = '0';
+          state.tx = 'All';
+          state.type = 'All';
+          state.selectedPlace = '';
+          render();
+        }
+
+        document.addEventListener('click', function (e) {
+          var el = e.target.closest('[data-action]');
+          if (!el) return;
+          var action = el.getAttribute('data-action');
+
+          if (action === 'toggle-theme') {
+            var dark = document.body.classList.toggle('dark');
+            if ($('themeToggleBtn')) $('themeToggleBtn').textContent = dark ? 'Light Mode' : 'Dark Mode';
+            try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (err) { /* ignore */ }
+          } else if (action === 'open-ai-settings') {
+            if ($('geminiKeyInput')) $('geminiKeyInput').value = getGeminiKey();
+            updateAiKeyBadge();
+            openModal('aiSettingsModal');
+          } else if (action === 'save-gemini-key') {
+            var k = $('geminiKeyInput') ? $('geminiKeyInput').value.trim() : '';
+            try { localStorage.setItem(GEMINI_KEY_STORAGE, k); } catch (err) { /* ignore */ }
+            updateAiKeyBadge();
+            closeModal('aiSettingsModal');
+            showToast(k ? 'Local Gemini API Key saved!' : 'Gemini API Key cleared');
+          } else if (action === 'clear-gemini-key') {
+            try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch (err) { /* ignore */ }
+            if ($('geminiKeyInput')) $('geminiKeyInput').value = '';
+            updateAiKeyBadge();
+            showToast('Local Gemini API Key removed');
+          } else if (action === 'run-gemini-search') {
+            runGeminiLiveSearch();
+          } else if (action === 'close-ai-panel') {
+            if ($('aiResultsPanel')) $('aiResultsPanel').classList.remove('open');
+          } else if (action === 'open-add') {
+            openModal('addModal');
+          } else if (action === 'close-modal') {
+            closeModal(el.getAttribute('data-modal'));
+          } else if (action === 'reset') {
+            resetAll();
+            showToast('Filters reset');
+          } else if (action === 'clear-search') {
+            if ($('searchInput')) $('searchInput').value = '';
+            state.selectedPlace = '';
+            render();
+          } else if (action === 'set-tx') {
+            state.tx = el.getAttribute('data-tx') || 'All';
+            render();
+          } else if (action === 'set-type') {
+            state.type = el.getAttribute('data-type') || 'All';
+            render();
+          } else if (action === 'quick-test') {
+            resetAll();
+            var q = el.getAttribute('data-query') || '';
+            if ($('searchInput')) $('searchInput').value = q;
+            render();
+          } else if (action === 'copy-phone') {
+            copyText(el.getAttribute('data-phone') || '');
+          } else if (action === 'view-details') {
+            var id = el.getAttribute('data-id');
+            var item = getAllListings().find(function (x) { return String(x.id) === String(id); });
+            if (!item) return;
+            if ($('detailTitle')) $('detailTitle').textContent = item.title;
+            if ($('detailBody')) {
+              $('detailBody').innerHTML =
+                '<div class="detail-specs">' +
+                '<div class="detail-spec-box"><span>Price</span><strong>' + esc(formatINR(item.price)) + '</strong></div>' +
+                '<div class="detail-spec-box"><span>Location</span><strong>' + esc(item.location) + '</strong></div>' +
+                '<div class="detail-spec-box"><span>Type &amp; Transaction</span><strong>' + esc(item.type) + ' • ' + esc(item.tx) + '</strong></div>' +
+                '<div class="detail-spec-box"><span>Size</span><strong>' + (item.bhk ? item.bhk + ' BHK • ' : '') + (item.sqft ? item.sqft.toLocaleString('en-IN') + ' sq.ft' : '') + (item.cents ? ' • ' + item.cents + ' cents' : '') + '</strong></div>' +
+                '<div class="detail-spec-box"><span>Source</span><strong>' + esc(item.source || 'Direct') + '</strong></div>' +
+                '<div class="detail-spec-box"><span>Contact</span><strong>' + esc(item.phone || (item.role || 'Protected on portal')) + '</strong></div>' +
+                '</div>' +
+                (item.notes ? '<p class="notes" style="font-size:0.86rem;">' + esc(item.notes) + '</p>' : '') +
+                (item.url ? '<a class="btn btn-indigo" href="' + esc(item.url) + '" target="_blank" rel="noopener noreferrer" style="width:100%;">Open Live Listing ↗</a>' : '');
+            }
+            openModal('detailsModal');
+          } else if (action === 'delete-custom') {
+            var delId = el.getAttribute('data-id');
+            saveCustom(loadCustom().filter(function (x) { return x.id !== delId; }));
+            showToast('Listing removed');
+            render();
+          }
+        });
+
+        $$('.modal-backdrop').forEach(function (bd) {
+          bd.addEventListener('click', function (e) { if (e.target === bd) bd.classList.remove('open'); });
+        });
+
+        ['searchInput', 'locationInput', 'budgetInput'].forEach(function (id) {
+          var el = $(id);
+          if (el) {
+            el.addEventListener('input', function () {
+              if (id === 'locationInput' && !el.value.trim()) state.selectedPlace = '';
+              render();
+            });
+          }
+        });
+
+        if ($('bhkSelect')) $('bhkSelect').addEventListener('change', render);
+
+        var addForm = $('addListingForm');
+        if (addForm) {
+          addForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var loc = $('newLocation').value.trim();
+            var item = {
+              id: 'custom-' + Date.now(),
+              title: $('newTitle').value.trim(),
+              place: loc.split(',')[0].trim(),
+              location: loc,
+              type: $('newType').value,
+              tx: $('newTx').value,
+              price: parseFloat($('newPrice').value) || 0,
+              bhk: parseInt($('newBhk').value, 10) || 0,
+              sqft: parseFloat($('newSqft').value) || 0,
+              cents: parseFloat($('newCents').value) || 0,
+              phone: $('newPhone').value.trim(),
+              role: $('newPhone').value.trim() ? 'Saved Contact' : 'Owner on Platform',
+              source: $('newSource').value.trim() || 'Direct',
+              url: $('newUrl').value.trim(),
+              notes: $('newNotes').value.trim()
+            };
+            var list = loadCustom();
+            list.unshift(item);
+            saveCustom(list);
+            addForm.reset();
+            closeModal('addModal');
+            showToast('Saved listing!');
+            render();
+          });
+        }
+
+        try {
+          if (localStorage.getItem(THEME_KEY) === 'dark') {
+            document.body.classList.add('dark');
+            if ($('themeToggleBtn')) $('themeToggleBtn').textContent = 'Light Mode';
+          }
+        } catch (err) { /* ignore */ }
+
+        updateAiKeyBadge();
+        render();
+      } catch (err) {
+        console.error('Property Buddy init error:', err);
+      }
+    });
+  </script>
+</body>
+</html>
